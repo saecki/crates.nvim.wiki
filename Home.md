@@ -1,1 +1,2 @@
-[[Stable]]
+[[Stable documentation]]
+[[Unstable documentation]]
