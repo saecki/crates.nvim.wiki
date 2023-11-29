@@ -1,1 +1,1 @@
-Welcome to the crates.nvim wiki!
+[Stable](Stable.md)
