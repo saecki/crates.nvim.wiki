@@ -1,1 +1,1 @@
-# Stable Documentation
+# Stable documentation
