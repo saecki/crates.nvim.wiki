@@ -1,1 +1,1 @@
-[Stable](Stable.md)
+[[Stable]]
