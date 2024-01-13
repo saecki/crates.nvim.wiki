@@ -394,6 +394,7 @@ require("crates").hide_popup()
 ```
 Run a crates.nvim `<subcmd>`. All `<subcmd>`s are just wrappers around the
 corresponding functions. These are the functions available as commands:
+
     - `hide()`
     - `show()`
     - `toggle()`
