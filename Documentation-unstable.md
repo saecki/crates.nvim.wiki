@@ -131,7 +131,7 @@ require("crates").setup {
 
 # Config
 
-For more information about the config types have a look at the vimdoc or [`lua/crates/config/types.lua`](lua/crates/config/types.lua).
+For more information about the config types have a look at the vimdoc or [`lua/crates/config/types.lua`](https://github.com/saecki/crates.nvim/lua/crates/config/types.lua).
 
 ## Default
 
