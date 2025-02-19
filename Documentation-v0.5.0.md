@@ -37,7 +37,7 @@ Change the following:
 +    completion = {
          ...
      }
- } 
+ }
 ```
 
 ## `nvim-cmp` source registration
@@ -50,7 +50,7 @@ When using `nvim-cmp` and *NOT* the [in-process language server](#in-process-lan
 +            enabled = true,
          }
      }
- } 
+ }
 ```
 If you have `autoload` disabled you'll have to call it's setup manually:
 ```lua
