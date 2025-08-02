@@ -1,10 +1,13 @@
 Documentation for `crates.nvim` `unstable`
 
 # Features
-- In-process language server (`lsp`)
-    - Complete crate names, versions and features
-    - Code actions
-    - Hover
+- Complete crate names, versions and features using one of:
+    - In-process language server (`lsp`)
+    - [nvim-cmp](https://github.com/hrsh7th/nvim-cmp) source (`completion.cmp`)
+    - [coq.nvim](https://github.com/ms-jpq/coq_nvim) source (`completion.coq`)
+- Code actions using one of:
+    - In-process language server (`lsp`)
+    - [null-ls.nvim](https://github.com/jose-elias-alvarez/null-ls.nvim)/[none-ls.nvim](https://github.com/nvimtools/none-ls.nvim)
 - Update crates to newest compatible version
 - Upgrade crates to newest version
 - Respect existing version requirements and update them in an elegant way (`smart_insert`)
@@ -28,18 +31,15 @@ Documentation for `crates.nvim` `unstable`
 # Setup
 
 ## In-process language server
-The in-process langauge server is enabled by default. It provides support
-for completions, code actions, and hover through an lsp interface.
+This is the recommended way to enable completion and code actions.
 
-The `on_attach` function, or the `LspAttach` autocmd can be used to setup
-key mappings, just like for other language servers.
-
+Enable the in-process language server in the setup and select whether to enable
+code actions, auto completion and hover.
 ```lua
 require("crates").setup {
     ...
     lsp = {
         enabled = true,
-        name = "crates.nvim",
         on_attach = function(client, bufnr)
             -- the same on_attach function as for your other language servers
             -- can be ommited if you're using the `LspAttach` autocmd
@@ -52,30 +52,56 @@ require("crates").setup {
 ```
 
 ## Auto completion
-Auto completion works through the [in-process language server](#in-process-language-server).
+Completion is supported in a few different ways, either by the [in-process language server](#in-process-language-server),
+which also supports code actions, or by one of the following sources.
 
-### Crate name completion
+### [nvim-cmp](https://github.com/hrsh7th/nvim-cmp) source
 
-Crate names of dependencies are completed from searches on `crates.io`.
-This is enabled by default, but can be turned off.
-
+Enable it in the setup.
 ```lua
 require("crates").setup {
     ...
     completion = {
-        crates = {
-            enabled = true -- disabled by default
-            max_results = 8 -- The maximum number of search results to display
-            min_chars = 3 -- The minimum number of charaters to type before completions begin appearing
-        }
-    }
+        ...
+        cmp = {
+            enabled = true,
+        },
+    },
 }
 ```
 
-### [nvim-cmp](https://github.com/hrsh7th/nvim-cmp) source
+And add it to your list of sources.
+```lua
+require("cmp").setup {
+    ...
+    sources = {
+        { name = "path" },
+        { name = "buffer" },
+        { name = "nvim_lsp" },
+        ...
+        { name = "crates" },
+    },
+}
+```
 
-Custom completion kinds are enabled by default, but icons need to be specified
-manually. The default kind names and highlight groups are as follows:
+<details>
+<summary>Or add it lazily.</summary>
+
+```lua
+vim.api.nvim_create_autocmd("BufRead", {
+    group = vim.api.nvim_create_augroup("CmpSourceCargo", { clear = true }),
+    pattern = "Cargo.toml",
+    callback = function()
+        cmp.setup.buffer({ sources = { { name = "crates" } } })
+    end,
+})
+```
+</details>
+
+<details>
+<summary>Custom nvim-cmp completion kinds</summary>
+
+Enable custom completion kind in the config.
 ```lua
 require("crates").setup {
     ...
@@ -99,12 +125,11 @@ require("crates").setup {
 This will set a custom completion `cmp.kind_text` and `cmp.kind_hl_group` attributes
 to completion items for `nvim-cmp`.
 
-<details>
-<summary>Custom nvim-cmp kind icons</summary>
+Depending on how you've set up [the nvim-cmp menu](https://github.com/hrsh7th/nvim-cmp/wiki/Menu-Appearance#basic-customisations)
+you'll have to handle these explicitly.
+If you haven't changed `nvim-cmp`s `formatting` configuration everything should work out of the box.
 
-How custom icons can be added depends on how you've set up [the nvim-cmp menu](https://github.com/hrsh7th/nvim-cmp/wiki/Menu-Appearance#basic-customisations).
-
-Here's an example of how add custom icons, you might need to adapt some things.
+Here's an example of how add custom icons.
 ```lua
 local kind_icons = {
     ["Class"] = "🅒 ",
@@ -150,8 +175,54 @@ require("cmp").setup({
 ```
 </details>
 
+### [coq.nvim](https://github.com/ms-jpq/coq_nvim) source
+Enable it in the setup, and optionally change the display name.
+```lua
+require("crates").setup {
+    ...
+    completion = {
+        ...
+        coq = {
+            enabled = true,
+            name = "crates.nvim",
+        },
+    },
+}
+```
+
+### Crate name completion
+
+Crate names in dependencies can be completed from searches on `crates.io`. This has to be
+enabled seperately:
+
+```lua
+require("crates").setup {
+    ...
+    completion = {
+        crates = {
+            enabled = true -- disabled by default
+            max_results = 8 -- The maximum number of search results to display
+            min_chars = 3 -- The minimum number of charaters to type before completions begin appearing
+        }
+    }
+}
+```
+
 ## Code actions
-Code actions work through the [in-process language server](#in-process-language-server).
+Code actions are supported in a few different ways, either by the [in-process language server](#in-process-language-server),
+which also supports completion, or by the null-ls/none-ls source.
+
+### [null-ls.nvim](https://github.com/jose-elias-alvarez/null-ls.nvim)/[none-ls.nvim](https://github.com/nvimtools/none-ls.nvim) source
+Enable it in the setup, and optionally change the display name.
+```lua
+require("crates").setup {
+    ...
+    null_ls = {
+        enabled = true,
+        name = "crates.nvim",
+    },
+}
+```
 
 # Config
 
@@ -301,16 +372,12 @@ require("crates").setup {
     },
     completion = {
         insert_closing_quote = true,
-        crates = {
-            enabled = true,
-            min_chars = 3,
-            max_results = 8,
-        },
         text = {
             prerelease = "  pre-release ",
             yanked = "  yanked ",
         },
         cmp = {
+            enabled = false,
             use_custom_kind = true,
             kind_text = {
                 version = "Version",
@@ -320,6 +387,10 @@ require("crates").setup {
                 version = "CmpItemKindVersion",
                 feature = "CmpItemKindFeature",
             },
+        },
+        coq = {
+            enabled = false,
+            name = "crates.nvim",
         },
         blink = {
             use_custom_kind = true,
@@ -336,18 +407,27 @@ require("crates").setup {
                 feature = " ",
             },
         },
+        crates = {
+            enabled = true,
+            min_chars = 3,
+            max_results = 8,
+        },
+    },
+    null_ls = {
+        enabled = false,
+        name = "crates.nvim",
     },
     neoconf = {
         enabled = false,
         namespace = "crates",
     },
     lsp = {
-        enabled = true,
+        enabled = false,
         name = "crates.nvim",
         on_attach = function(client, bufnr) end,
-        actions = true,
-        completion = true,
-        hover = true,
+        actions = false,
+        completion = false,
+        hover = false,
     },
 }
 ```
